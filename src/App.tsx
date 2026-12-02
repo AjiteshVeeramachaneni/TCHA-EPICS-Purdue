@@ -1,14 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { EVENTS, EventDisplay, C } from './events'
 import { ChatbotPrototype } from './ChatbotPrototype'
 import { addCorrect, addIncorrect } from './lib/firebase'
+import { useActivitySaving } from './UserAccess'
 
 /* ─── PERSISTENCE ─── */
 function loadProgress(): { current: number; unlocked: number } {
   try { const s = localStorage.getItem('tcha-v3'); if (s) return JSON.parse(s) } catch { /**/ }
   return { current: 1, unlocked: 1 }
 }
-function saveProgress(current: number, unlocked: number) {
+function saveProgress(current: number, unlocked: number) {1
   localStorage.setItem('tcha-v3', JSON.stringify({ current, unlocked }))
 }
 
@@ -289,9 +290,14 @@ function CompletionScreen({ onRestart, onViewEvent }: { onRestart: () => void; o
 
 /* ─── APP ─── */
 export default function App() {
+  const saveActivity = useActivitySaving()
   const [screen, setScreen] = useState<'home' | 'events' | 'complete'>('home')
-  const [{ current, unlocked }, setProgress] = useState(loadProgress)
+  const [{ current, unlocked }, setProgress] = useState(() => saveActivity ? loadProgress() : { current: 1, unlocked: 1 })
   const [firebaseError, setFirebaseError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!saveActivity) localStorage.removeItem('tcha-v3')
+  }, [saveActivity])
 
   const hasProgress = unlocked > 1 || current > 1
   const firebaseErrorNotice = firebaseError && (
@@ -314,27 +320,29 @@ export default function App() {
   }
 
   const handleEventComplete = async (correct: number, incorrect: number) => {
-    try {
-      const answerWrites: Promise<void>[] = []
-      if (correct > 0) answerWrites.push(addCorrect(correct))
-      if (incorrect > 0) answerWrites.push(addIncorrect(incorrect))
-      if (answerWrites.length > 0) {
-        await Promise.all(answerWrites)
-        setFirebaseError(null)
+    if (saveActivity) {
+      try {
+        const answerWrites: Promise<void>[] = []
+        if (correct > 0) answerWrites.push(addCorrect(correct))
+        if (incorrect > 0) answerWrites.push(addIncorrect(incorrect))
+        if (answerWrites.length > 0) {
+          await Promise.all(answerWrites)
+          setFirebaseError(null)
+        }
+      } catch (error) {
+        console.error('Failed to save quiz results to Firebase.', error)
+        setFirebaseError('Your progress was saved, but quiz results could not be recorded. Please sign in and try again.')
       }
-    } catch (error) {
-      console.error('Failed to save quiz results to Firebase.', error)
-      setFirebaseError('Your progress was saved, but quiz results could not be recorded. Please sign in and try again.')
     }
 
     if (current === 10) {
       setScreen('complete')
-      saveProgress(10, 10)
+      if (saveActivity) saveProgress(10, 10)
     } else {
       const next = current + 1
       const newUnlocked = Math.max(unlocked, next)
       setProgress({ current: next, unlocked: newUnlocked })
-      saveProgress(next, newUnlocked)
+      if (saveActivity) saveProgress(next, newUnlocked)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
   }
