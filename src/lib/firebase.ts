@@ -1,62 +1,36 @@
-/**
- * Firebase Configuration and Initialization
- */
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getFirestore, collection, addDoc, getDocs } from "firebase/firestore";
+import { initializeApp } from 'firebase/app'
+import { getAuth } from 'firebase/auth'
+import { doc, getFirestore, increment, setDoc } from 'firebase/firestore'
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyB1Bnqs74i1g4Rx78Y4OxQZcP7rhByzJfA",
-  authDomain: "tcha-bfc71.firebaseapp.com",
-  projectId: "tcha-bfc71",
-  storageBucket: "tcha-bfc71.firebasestorage.app",
-  messagingSenderId: "719395909531",
-  appId: "1:719395909531:web:e69d790a6746c7d6433b3e",
-  measurementId: "G-2TXZ1VX1BR"
-};
+// Uses the Firebase project already configured in your repository.
+const app = initializeApp({
+  apiKey: 'AIzaSyB1Bnqs74i1g4Rx78Y4OxQZcP7rhByzJfA',
+  authDomain: 'tcha-bfc71.firebaseapp.com',
+  projectId: 'tcha-bfc71',
+  appId: '1:719395909531:web:e69d790a6746c7d6433b3e',
+})
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+export const auth = getAuth(app)
+export const db = getFirestore(app)
 
-/**
- * Firebase tests
- * - Firebase stores in "collections" and "documents"
- *   - Collections are sections of data
- *   - Documents are individual data points stored with key-value pairs
- * - Collections can be at root or stored inside a document
- *   - For example a "users" collection with user documents that also
- *     have "orders" collections for each user
- */
+async function addAnswerCount(field: 'correctAnswers' | 'incorrectAnswers', count = 1): Promise<void> {
+  const user = auth.currentUser
 
-// Write 1st user to the collection named "users"
-try {
-  const docRef = await addDoc(collection(db, "users"), {
-    first: "Ada",
-    last: "Lovelace",
-    born: 1815
-  });
-  console.log("Document written with ID: ", docRef.id);
-} catch (e) {
-  console.error("Error adding document: ", e);
+  if (!user) {
+    throw new Error('You must be signed in to record an answer.')
+  }
+
+  if (!Number.isInteger(count) || count < 1) {
+    throw new RangeError('Answer count must be a positive integer.')
+  }
+
+  await setDoc(doc(db, 'users', user.uid), { [field]: increment(count) }, { merge: true })
 }
 
-try {
-  const docRef = await addDoc(collection(db, "users"), {
-    first: "Alan",
-    middle: "Mathison",
-    last: "Turing",
-    born: 1912
-  });
-
-  console.log("Document written with ID: ", docRef.id);
-} catch (e) {
-  console.error("Error adding document: ", e);
+export function addCorrect(count = 1): Promise<void> {
+  return addAnswerCount('correctAnswers', count)
 }
 
-const querySnapshot = await getDocs(collection(db, "users"));
-querySnapshot.forEach((doc) => {
-  console.log(doc.id, "=>", doc.data());
-});
+export function addIncorrect(count = 1): Promise<void> {
+  return addAnswerCount('incorrectAnswers', count)
+}
