@@ -1,0 +1,35 @@
+.epics-demo { font-family: system-ui, -apple-system, sans-serif; color: #21342c; }
+.epics-demo *, .epics-demo *::before, .epics-demo *::after { box-sizing: border-box; }
+.epics-demo-toolbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 14px; }
+.epics-demo button { font: inherit; cursor: pointer; border-radius: 10px; min-height: 44px; padding: 10px 16px; font-weight: 650; }
+.epics-demo button:focus-visible, .epics-demo input:focus-visible { outline: 3px solid #b17b28; outline-offset: 3px; }
+.epics-demo-primary { background: #285a46; color: white; border: 1px solid #285a46; }
+.epics-demo-secondary { background: #fff; color: #285a46; border: 1px solid #285a46; }
+.epics-demo .epics-demo-dialog { position: fixed; inset: 0; margin: auto; width: min(540px, calc(100% - 28px)); max-height: calc(100% - 28px); overflow: auto; padding: 34px 26px 26px; border: 1px solid #d4ddd7; border-radius: 22px; background: #fff; color: #21342c; box-shadow: 0 16px 70px #101e1955; text-align: left; }
+.epics-demo-dialog::backdrop { background: #14241fc4; }
+.epics-demo .epics-demo-close { position: absolute; top: 5px; right: 7px; border: 0; background: transparent; color: #21342c; font-size: 25px; padding: 3px 12px; }
+.epics-demo-kicker { font-size: 11px; font-weight: 750; letter-spacing: .11em; color: #527461; margin-bottom: 12px; }
+.epics-demo h2 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 32px); line-height: 1.2; color: #21342c; }
+.epics-demo p { margin: 0 0 18px; color: #4e6258; line-height: 1.5; }
+.epics-demo form { display: grid; gap: 13px; }
+.epics-demo label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+.epics-demo input:not([type=checkbox]) { width: 100%; font: inherit; padding: 12px; background: #fff; color: #21342c; border: 1px solid #aab8af; border-radius: 9px; }
+.epics-demo .epics-demo-check { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.epics-demo .epics-demo-check input { appearance: auto; width: 18px; height: 18px; accent-color: #285a46; }
+.epics-demo .epics-demo-note { font-size: 12px; margin-top: 15px; }
+.epics-demo .epics-demo-error { color: #a02724; margin: 0; }
+.epics-demo .epics-demo-link { color: #285a46; background: transparent; border: 0; text-decoration: underline; }
+.epics-demo-full { width: 100%; }
+.epics-demo-center { text-align: center; }
+.epics-demo-faces, .epics-demo-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 20px 0; }
+.epics-demo .epics-demo-face, .epics-demo-stats > div { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px 3px; gap: 8px; text-align: center; color: #21342c; border: 1px solid #cbd6ce; border-radius: 14px; min-height: 104px; }
+.epics-demo-face span, .epics-demo-stats span { font-size: clamp(32px, 9vw, 58px); line-height: 1.15; }
+.epics-demo-face strong { font-size: clamp(12px, 3vw, 16px); }
+.epics-demo .epics-demo-sad { background: #fce5e3; border-color: #dfb1ae; }
+.epics-demo .epics-demo-neutral { background: #fff2cf; border-color: #d9c389; }
+.epics-demo .epics-demo-happy { background: #e0f3e3; border-color: #a8cfad; }
+.epics-demo .epics-demo-face:hover { filter: brightness(.96); }
+.epics-demo-stats > div { background: #f5f8f5; }
+.epics-demo-stats strong { font-size: 26px; }
+.epics-demo-stats small { font-size: 12px; }
+.epics-demo-big { font-size: 64px; margin: 10px; }
